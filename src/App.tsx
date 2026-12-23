@@ -1,44 +1,77 @@
-import { useState } from "react";
-import { Routes, Route, useNavigate } from "react-router-dom";
+import { useLayoutEffect, useState } from "react";
+import { Helmet } from "react-helmet-async";
+import { Route, Routes, useLocation } from "react-router-dom";
 import { MainPage } from "./pages/MainPage";
 import { ContactPage } from "./pages/ContactPage";
+import { Header } from "./shared/Header";
+import { Footer } from "./shared/Footer";
 
-export type Language = "ko" | "en";
+export type Language = "en" | "ko";
+const preference = "salt-h.language";
 
-function App() {
-  const [language, setLanguage] = useState<Language>("ko");
-  const navigate = useNavigate();
-
-  const toggleLanguage = () => {
-    setLanguage((prev) => (prev === "ko" ? "en" : "ko"));
-  };
-
-  return (
-    <Routes>
-      <Route
-        path="/"
-        element={
-          <MainPage
-            lang={language}
-            onToggleLang={toggleLanguage}
-            onGoContact={() => navigate("/contact")}
-            onLogoClick={() => navigate("/")}
-          />
-        }
-      />
-      <Route
-        path="/contact"
-        element={
-          <ContactPage
-            lang={language}
-            onToggleLang={toggleLanguage}
-            onGoHome={() => navigate("/")}
-          />
-        }
-      />
-    </Routes>
-  );
+function initialLanguage(): Language {
+  try {
+    return localStorage.getItem(preference) === "ko" ? "ko" : "en";
+  } catch {
+    return "en";
+  }
 }
 
-export default App;
+export default function App() {
+  const [lang, setLang] = useState(initialLanguage);
+  const { pathname, hash } = useLocation();
+  const contact = pathname.replace(/\/$/, "") === "/contact";
+  const ko = lang === "ko";
+  const title = contact
+    ? ko ? "프로젝트 문의 — SALT-H" : "Start a project — SALT-H"
+    : ko ? "SALT-H — 브랜드 언어 스튜디오" : "SALT-H — Brand Language Studio";
+  const desc = contact
+    ? ko ? "브랜드 언어와 콘텐츠 제작에 대해 SALT-H에 문의하세요." : "Tell SALT-H about your brand, team or product and the project you have in mind."
+    : ko ? "서울의 브랜드 언어 스튜디오 SALT-H는 브랜드의 목소리와 이야기, 고객과의 대화를 설계합니다." : "SALT-H is a Seoul-based studio shaping brand voices, stories and customer conversations.";
+  const url = contact ? "https://salt-h.com/contact" : "https://salt-h.com/";
 
+  function chooseLanguage(next: Language) {
+    setLang(next);
+    try { localStorage.setItem(preference, next); } catch { /* Private browsing */ }
+  }
+
+  useLayoutEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  useLayoutEffect(() => {
+    const target = hash && document.getElementById(hash.slice(1));
+    if (target) {
+      target.scrollIntoView({ behavior: "instant" });
+      target.focus({ preventScroll: true });
+    } else {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      document.getElementById("main")?.focus({ preventScroll: true });
+    }
+  }, [pathname, hash]);
+
+  return (
+    <>
+      <Helmet>
+        <title>{title}</title>
+        <meta name="description" content={desc} />
+        <link rel="canonical" href={url} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={desc} />
+        <meta property="og:url" content={url} />
+        <meta property="og:locale" content={ko ? "ko_KR" : "en_US"} />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={desc} />
+      </Helmet>
+      <a className="skip" href="#main">{ko ? "본문으로 이동" : "Skip to content"}</a>
+      <Header lang={lang} choose={chooseLanguage} contact={contact} />
+      <main id="main" tabIndex={-1}>
+        <Routes>
+          <Route path="/contact" element={<ContactPage lang={lang} />} />
+          <Route path="*" element={<MainPage lang={lang} />} />
+        </Routes>
+      </main>
+      <Footer lang={lang} />
+    </>
+  );
+}
