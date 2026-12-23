@@ -43,8 +43,8 @@ export function ContactPage({ lang }: { lang: Language }) {
 
   return <section className="wrap contact reveal">
     <div>
-      <p className="label dash">{ko ? "프로젝트 문의" : "Project enquiry"}</p>
-      <h1>{ko ? "어떤 이야기를 준비하고 계세요?" : <>Let’s <em>talk.</em></>}</h1>
+      <p className="label">{ko ? "프로젝트 문의" : "Contact"}</p>
+      <h1>{ko ? "어떤 이야기를 준비하고 계세요?" : "Project brief."}</h1>
       <p>{ko ? "아직 아이디어 단계여도 좋습니다. 메일을 보내주시면 영업일 기준 2~3일 안에 답변드립니다." : "A rough idea is enough. We’ll reply within two to three business days of receiving your email."}</p>
       <a className="line" href={"mailto:" + email}>{email}<Arrow/></a>
     </div>
@@ -77,7 +77,7 @@ export function ContactPage({ lang }: { lang: Language }) {
         }} placeholder={ko ? "현 상황, 목표, 희망 일정 등을 자유롭게 적어주세요." : "Tell us about your goals, where you are now and any deadlines."}/>
       </label>
       <div className="wide actions">
-        <button className="pill ink" type="submit">{ko ? "메일 앱에서 열기" : "Open email draft"}<Arrow/></button>
+        <button className="ink" type="submit">{ko ? "메일 앱에서 열기" : "Open email draft"}<Arrow/></button>
         <button className="line" type="button" onClick={copy}>{ko ? "문의 내용 복사" : "Copy enquiry"}</button>
       </div>
       <p className="wide" role="status">{notice ? status[notice] : ko ? "메일 앱에서 전송을 완료해 주세요. 메일 앱이 없다면 문의 내용을 복사해 직접 보내실 수 있습니다." : "Send the draft from your email app, or copy it to send from webmail."}</p>

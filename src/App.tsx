@@ -27,7 +27,7 @@ export default function App() {
     : ko ? "SALT-H — 브랜드 언어 스튜디오" : "SALT-H — Brand Language Studio";
   const desc = contact
     ? ko ? "브랜드 언어와 콘텐츠 제작에 대해 SALT-H에 문의하세요." : "Tell SALT-H about your brand, team or product and the project you have in mind."
-    : ko ? "서울의 브랜드 언어 스튜디오 SALT-H는 브랜드의 목소리와 이야기, 고객과의 대화를 설계합니다." : "SALT-H is a Seoul-based studio shaping brand voices, stories and customer conversations.";
+    : ko ? "서울의 브랜드 언어 스튜디오 SALT-H는 브랜드의 목소리와 이야기, 고객과의 대화를 설계합니다." : "SALT-H is a brand language studio in Seoul. We write brand stories, chatbot dialogue, emails and product copy.";
   const url = contact ? "https://salt-h.com/contact" : "https://salt-h.com/";
 
   function chooseLanguage(next: Language) {
