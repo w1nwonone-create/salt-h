@@ -32,7 +32,7 @@ export function Header({ lang, choose, contact }: Props) {
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLButtonElement>(null);
-  const { key } = useLocation();
+  const { key, pathname } = useLocation();
   useEffect(() => setOpen(false), [key]);
   useEffect(() => {
     const scroll = () => setSolid(window.scrollY > 36);
@@ -48,7 +48,7 @@ export function Header({ lang, choose, contact }: Props) {
     document.addEventListener("pointerdown", closeOutside);
     return () => document.removeEventListener("pointerdown", closeOutside);
   }, [open]);
-  const items = [["work", ko ? "작업 사례" : "Work"], ["services", ko ? "서비스" : "Services"], ["process", ko ? "진행 과정" : "Process"]];
+  const items = [["work", ko ? "작업 사례" : "Work"], ["services", ko ? "서비스" : "Services"], ["journal", ko ? "저널" : "Journal"], ["studio", ko ? "스튜디오" : "Studio"]];
 
   return <header className={(solid || open || contact ? "solid " : "") + (open ? "expanded" : "")}
     onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}
@@ -68,11 +68,9 @@ export function Header({ lang, choose, contact }: Props) {
           aria-expanded={open} aria-controls="navigation" onClick={() => setOpen(!open)}><span/><span/></button>
       </div>
       <nav id="navigation" aria-label={ko ? "주 메뉴" : "Main"}>
-        {items.map(([id, label]) => <Link key={id} to={"/#" + id}
-          onClick={() => {
-            setOpen(false);
-            if (window.location.hash === "#" + id) document.getElementById(id)?.scrollIntoView();
-          }}>{label}</Link>)}
+        {items.map(([id, label]) => <Link key={id} to={"/" + id}
+          aria-current={pathname.split("/")[1] === id ? "page" : undefined}
+          onClick={() => setOpen(false)}>{label}</Link>)}
       </nav>
     </div>
   </header>;

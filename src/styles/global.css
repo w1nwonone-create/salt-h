@@ -295,3 +295,13 @@ form p.wide { font-size: 14px; margin-top: -10px; max-width: none; color: var(--
   html { scroll-behavior: auto; }
   *,*::before,*::after { transition: none !important; animation: none !important; }
 }
+
+/* Reading width and anchor spacing for long-form copy. */
+.subpage { max-width: 800px; padding-block: calc(var(--bar) + 56px) 80px; }
+.subpage h1 { font-size: clamp(44px,6vw,86px); margin: 24px 0; }
+.subpage h2 { font-size: clamp(28px,3vw,44px); margin: 16px 0; line-height: 1.15; letter-spacing: -.045em; }
+.subpage h3 { font-size: clamp(21px,2vw,28px); margin-top: 30px; }
+.subpage section { border-top: 1px solid var(--rule); margin-top: 40px; padding-top: 20px; }
+.subpage p:not(.label) { margin-block: 12px; font-size: clamp(17px,1.35vw,21px); line-height: 1.7; }
+.subpage .line { display: flex; max-width: 100%; margin-block: 12px; }
+.subpage .line, .subpage h2 a:hover, nav a[aria-current] { color: var(--blue); }

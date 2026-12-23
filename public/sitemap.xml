@@ -1,15 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://salt-h.com/</loc>
-    <lastmod>2026-04-29</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://salt-h.com/contact</loc>
-    <lastmod>2026-04-29</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
+  <url><loc>https://salt-h.com/</loc></url>
+  <url><loc>https://salt-h.com/work</loc></url>
+  <url><loc>https://salt-h.com/work/chatbot</loc></url>
+  <url><loc>https://salt-h.com/work/crm</loc></url>
+  <url><loc>https://salt-h.com/work/social</loc></url>
+  <url><loc>https://salt-h.com/work/assets</loc></url>
+  <url><loc>https://salt-h.com/work/founder</loc></url>
+  <url><loc>https://salt-h.com/services</loc></url>
+  <url><loc>https://salt-h.com/services/brand</loc></url>
+  <url><loc>https://salt-h.com/services/team</loc></url>
+  <url><loc>https://salt-h.com/services/product</loc></url>
+  <url><loc>https://salt-h.com/journal</loc></url>
+  <url><loc>https://salt-h.com/journal/after-the-click</loc></url>
+  <url><loc>https://salt-h.com/journal/last-friday</loc></url>
+  <url><loc>https://salt-h.com/journal/four-centimetres</loc></url>
+  <url><loc>https://salt-h.com/studio</loc></url>
+  <url><loc>https://salt-h.com/contact</loc></url>
 </urlset>

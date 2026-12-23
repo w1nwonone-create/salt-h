@@ -20,9 +20,9 @@ function Hero({ lang }: Props) {
       <p>{ko ? "챗봇의 첫인사부터 고객이 다시 찾아오게 만드는 메일까지, 브랜드의 목소리로 씁니다." : "From a chatbot’s first reply to the email that brings a customer back, we write in your brand’s voice."}</p>
     </div>
     <Press lang={lang}/>
-    <a className="jump" href="#work">
+    <Link className="jump" to="/#work">
       <span><Arrow direction="down"/></span>{ko ? "작업 사례" : "Selected work"}<sup>05</sup>
-    </a>
+    </Link>
   </section>;
 }
 
@@ -35,6 +35,7 @@ function Work({ lang }: Props) {
       <h2>{ko ? "작업 사례" : "Selected work"}</h2>
       <p>{ko ? "고객 요청으로 브랜드명은 공개하지 않습니다." : "Client names withheld by request."}</p>
     </div>
+    <Link className="line" to="/work">{ko ? "전체 작업 보기" : "All projects"}<Arrow/></Link>
     <div className="archive">
       <div className="gallery"><Poster key={print} index={print}/></div>
       <div>
@@ -53,6 +54,7 @@ function Work({ lang }: Props) {
             <div hidden={!active} className="detail reveal" id={item.id}>
               {active && <Poster index={i}/>}
               <p>{detail}</p>
+              <Link className="line" to={"/work/" + item.id}>{ko ? "상세 사례 읽기" : "Read case study"}<Arrow/></Link><br/>
               <Link className="line" to={"/contact?project=" + item.id}>{ko ? "이 유형으로 문의하기" : "Discuss a similar project"}<Arrow/></Link>
             </div>
           </article>;
@@ -81,6 +83,7 @@ function Services({ lang }: Props) {
             </button>)}
           </div>
           <p>{sample.detail}</p>
+          <Link className="line" to={"/services/" + selected.id}>{ko ? "작업 범위와 예시" : "Scope and sample"}<Arrow/></Link><br/>
           <Link className="line" to={"/contact?project=" + selected.id}>{ko ? "서비스 문의" : "Enquire about this service"}<Arrow/></Link>
         </div>
         <div className="sample">
@@ -112,6 +115,7 @@ export function MainPage({ lang }: Props) {
         <h3>{step[lang][0]}</h3>
         <p>{step[lang][1]}</p>
       </li>)}</ol>
+      <Link className="line" to="/studio#faq">{ko ? "자주 묻는 질문" : "Project FAQ"}<Arrow/></Link>
     </section>
     <Link className="closing" to="/contact">
       <span className="wrap">{ko ? "프로젝트 문의" : "Start a project"}<Arrow/></span>
