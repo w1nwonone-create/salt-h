@@ -17,7 +17,7 @@ function Hero({ lang }: Props) {
         {(ko ? ["브랜드", "언어", "스튜디오"] : ["Brand", "language", "studio"]).map((line, i) =>
           <span key={line}><b>{line}{i === 2 && <i>.</i>}</b>{" "}</span>)}
       </h1>
-      <p>{ko ? "챗봇의 첫인사부터 고객이 다시 찾아오게 만드는 메일까지, 브랜드의 목소리로 씁니다." : "From a chatbot’s first reply to the email that brings a customer back, we write in your brand’s voice."}</p>
+      <p>{ko ? "상자에 인쇄할 한 줄을 씁니다. 그 상자가 찌그러져 도착했을 때 손님에게 보낼 답장도요." : "We write the copy on the box and the email you send when it arrives dented."}</p>
     </div>
     <Press lang={lang}/>
     <Link className="jump" to="/#work">
@@ -83,11 +83,11 @@ function Services({ lang }: Props) {
             </button>)}
           </div>
           <p>{sample.detail}</p>
-          <Link className="line" to={"/services/" + selected.id}>{ko ? "작업 범위와 예시" : "Scope and sample"}<Arrow/></Link><br/>
+          <Link className="line" to={"/services/" + selected.id}>{ko ? "의뢰 예시와 작업 범위" : "Sample brief and scope"}<Arrow/></Link><br/>
           <Link className="line" to={"/contact?project=" + selected.id}>{ko ? "서비스 문의" : "Enquire about this service"}<Arrow/></Link>
         </div>
         <div className="sample">
-          <p>{ko ? "가상 예시" : "Writing sample"} &nbsp;/&nbsp; {sample.context}</p>
+          <p>{ko ? "가상 예시" : "Fictional example"} &nbsp;/&nbsp; {sample.context}</p>
           <div aria-live="polite"><blockquote key={selected.id + revised + lang} className={revised ? "revision" : "draft"}>
             {revised ? sample.after : sample.before}
           </blockquote></div>

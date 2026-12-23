@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { Language } from "../App";
 import { email, services, work } from "../content";
+import { serviceCopy } from "../editorial";
 import { Arrow } from "../shared/Header";
 
 const options = [...services, ...work];
@@ -17,6 +18,9 @@ export function ContactPage({ lang }: { lang: Language }) {
   const [notice, setNotice] = useState<"compose" | "copied" | "manual" | "long" | null>(null);
 
   const type = options.find(item => item.id === project)?.[lang].name;
+  const brief = services.some(service => service.id === project)
+    ? serviceCopy(project)[lang].prompt
+    : ko ? "다음 달에 온라인 숍을 엽니다. 공방에서 손님께 설명하던 내용을 상품 열 개의 소개 글로 옮기고 싶어요." : "We’re opening an online shop next month. Could you turn the way we talk to customers in the workshop into ten product descriptions?";
   const subject = "[SALT-H] " + (ko ? "프로젝트 문의" : "Project enquiry") + (name.trim() ? " — " + name.trim() : "");
   const body = [
     name.trim(),
@@ -44,8 +48,8 @@ export function ContactPage({ lang }: { lang: Language }) {
   return <section className="wrap contact reveal">
     <div>
       <p className="label">{ko ? "프로젝트 문의" : "Contact"}</p>
-      <h1>{ko ? "어떤 이야기를 준비하고 계세요?" : "Project brief."}</h1>
-      <p>{ko ? "아직 아이디어 단계여도 좋습니다. 메일을 보내주시면 영업일 기준 2~3일 안에 답변드립니다." : "A rough idea is enough. We’ll reply within two to three business days of receiving your email."}</p>
+      <h1>{ko ? "어디에 쓸 글인가요?" : "Write to us."}</h1>
+      <p>{ko ? "쓰다 만 원고 한 단락도 좋습니다. 어디에 실을지, 누가 읽을지 함께 알려주세요. 메일을 받으면 영업일 기준 2~3일 안에 답변드립니다." : "A half-written paragraph is welcome. Tell us where it will appear and who’ll read it. We reply within two to three business days of receiving your email."}</p>
       <a className="line" href={"mailto:" + email}>{email}<Arrow/></a>
     </div>
     <form onChange={() => setNotice(null)} onSubmit={event => {
@@ -74,7 +78,7 @@ export function ContactPage({ lang }: { lang: Language }) {
         <textarea required rows={5} value={message} onChange={event => {
           event.target.setCustomValidity(event.target.value.trim() ? "" : (ko ? "내용을 입력해 주세요." : "Please describe the project."));
           setMessage(event.target.value);
-        }} placeholder={ko ? "현 상황, 목표, 희망 일정 등을 자유롭게 적어주세요." : "Tell us about your goals, where you are now and any deadlines."}/>
+        }} placeholder={(ko ? "예시 · " : "Example · ") + brief}/>
       </label>
       <div className="wide actions">
         <button className="ink" type="submit">{ko ? "메일 앱에서 열기" : "Open email draft"}<Arrow/></button>

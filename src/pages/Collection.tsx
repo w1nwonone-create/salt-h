@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import type { Language } from "../App";
-import { services, steps, work } from "../content";
+import { services, work } from "../content";
 import { caseCopy, projectPaths, serviceCopy, servicePaths, sections } from "../editorial";
 import { notes, questions } from "../journal";
 import { Arrow } from "../shared/Header";
@@ -30,7 +30,7 @@ function WorkIndex({ lang }: Props) {
     {work.map((item,i)=><section key={item.id}>
       <h2><Link to={projectPaths[i]}>{item[lang].name} <Arrow/></Link></h2>
       <p><b>{item[lang].metric}</b> &nbsp;{item[lang].caption}</p>
-      <To path={projectPaths[i]} text={caseCopy(item.id)[lang].question}/>
+      <To path={projectPaths[i]} text={caseCopy(item.id)[lang].title}/>
     </section>)}
   </>;
 }
@@ -41,6 +41,7 @@ function CasePage({ lang, index }: Item) {
   const project = item[lang];
   const data = caseCopy(item.id);
   const study = data[lang];
+  const note = notes.find(post => post.id === data.note)!;
   const service = services.find(s => s.id === data.service)!;
   const next = (index+1)%work.length;
   return <>
@@ -48,12 +49,13 @@ function CasePage({ lang, index }: Item) {
     <h1>{project.name}</h1>
     <p><strong>{project.metric}</strong> &nbsp;{project.caption}</p>
     <p>{project.detail}</p>
-    <section><h2>{study.question}</h2><p>{study.method}</p></section>
     <section>
-      <p className="label">{ko?"설명용 가상 예시":"Illustrative example"}</p>
-      <h2>{study.exercise}</h2>
-      {study.options.map(([title,example,reason])=><div key={title}><h3>{title}</h3><p><b>“{example}”</b></p><p>{reason}</p></div>)}
+      <p className="label">{ko?"이해를 돕기 위해 새로 쓴 가상 원고":"Fictional writing sample"}</p>
+      <h2>{study.title}</h2><p>{study.intro}</p>
+      {study.copy.map(([title,example,reason])=><div key={title}><h3>{title}</h3><p><b>“{example}”</b></p><p>{reason}</p></div>)}
     </section>
+    <section><h2>{study.margin[0]}</h2><p>{study.margin[1]}</p></section>
+    <Next label={ko?"관련 글":"Related reading"} path={"/journal/"+note.id} title={note[lang].title}/>
     <section><To path={"/services/"+service.id} text={service[lang].name}/>
       <To path={"/contact?project="+item.id} text={ko?"이 유형으로 문의하기":"Discuss a similar project"}/></section>
     <Next path={projectPaths[next]} title={work[next][lang].name} label={ko?"다음 작업":"Next project"}/>
@@ -76,7 +78,7 @@ function ServicePage({ index, lang }: Item) {
   const copy = service[lang];
   const guide = serviceCopy(service.id)[lang];
   const next = (index+1)%services.length;
-  const note = notes.find(post=>post.service===service.id)!;
+  const reading = notes.filter(post => post.service === service.id);
   return <>
     <Back id="services" lang={lang}/>
     <h1>{copy.name}</h1><p>{guide.fit}</p><p>{copy.detail}</p>
@@ -87,11 +89,16 @@ function ServicePage({ index, lang }: Item) {
       <p className="label">{ko?"가상 예시":"Illustrative edit"} &nbsp;/&nbsp; {copy.context}</p>
       <p><del>{copy.before}</del></p><p><b>{copy.after}</b></p><p>{guide.why}</p>
     </section>
+    <section><h2>{guide.extension[0]}</h2><p><b>{guide.extension[1]}</b></p><p>{guide.extension[2]}</p></section>
     <section>
-      <h2>{ko?"첫 상담 전에":"What to bring"}</h2><p>{guide.materials}</p>
+      <h2>{ko?"첫 메일에 담을 내용":"Your first email"}</h2><p>{guide.materials}</p>
+      <h3>{ko?"문의 예시":"Sample enquiry"}</h3>
+      <p>“{guide.prompt}”</p>
       <To path={"/contact?project="+service.id} text={ko?"문의 초안 작성":"Prepare a brief"}/>
     </section>
-    <Next label={ko?"관련 글":"Related reading"} path={"/journal/"+note.id} title={note[lang].title}/>
+    <section><p className="label">{ko?"관련 글":"Related reading"}</p>
+      {reading.map(post=><To key={post.id} path={"/journal/"+post.id} text={post[lang].title}/>)}
+    </section>
     <Next path={servicePaths[next]} title={services[next][lang].name} label={ko?"다음 서비스":"Next service"}/>
   </>;
 }
@@ -113,10 +120,10 @@ function Essay({ index, lang }: Item) {
   return <>
     <Back id="journal" lang={lang}/>
     <h1>{story.title}</h1><p>{story.lead}</p>
-    {story.text.map(([title,body])=><section key={title}><h2>{title}</h2><p>{body}</p></section>)}
-    <section><h2>{ko?"직접 써 보기":"Try it on your copy"}</h2><p>{story.test}</p>
-      <To path={"/services/"+post.service} text={ko?"관련 서비스 살펴보기":"Explore the related service"}/>
-    </section>
+    {story.text.map(([title,...body])=><section key={title}><h2>{title}</h2>
+      {body.map((paragraph,i)=><p key={i} style={{whiteSpace:"pre-line"}}>{paragraph}</p>)}
+    </section>)}
+    <To path={"/services/"+post.service} text={ko?"관련 서비스 살펴보기":"Explore the related service"}/>
     <Next path={journalPaths[next]} title={notes[next][lang].title} label={ko?"다음 글":"Next essay"}/>
   </>;
 }
@@ -125,13 +132,17 @@ function Studio({ lang }: Props) {
   const ko = lang==="ko";
   return <>
     <IndexTitle id="studio" lang={lang}/>
-    <section><h2>{ko?"우리가 먼저 읽는 것":"Where we start"}</h2>
-      <p>{ko?"홈페이지의 첫 문장과 어제 보낸 고객 답변을 나란히 놓습니다. 한쪽에서는 ‘언제든 도와드리겠습니다’라고 말하고, 다른 쪽에서는 ‘해당 부서에 문의 바랍니다’라고 쓰고 있지는 않은지 살핍니다.":"We put the first line of a homepage next to yesterday’s customer reply. One might say “We’re here whenever you need us.” The other might say “Please contact the relevant department.”"}</p>
-      <p>{ko?"어느 쪽을 고쳐야 할지는 현장에서 일하는 사람이 압니다. 고객의 말을 듣고 답을 찾는 과정을 기록해, 다음 사람이 비슷한 상황에서 꺼내 쓸 수 있는 문장과 기준을 남깁니다.":"The person handling the request knows what the company can offer. We follow the question to that person, document the answer and turn it into language the next colleague can use."}</p>
+    <section><h2>{ko?"상자가 찌그러져 도착한 날":"About that dented box"}</h2>
+      <p>{ko?"첫 화면에 쓴 상자 이야기를 조금 더 해 볼까요. 선물용으로 주문한 컵이 도착했습니다. 다행히 컵은 멀쩡한데 상자 모서리가 푹 꺼져 있습니다. 내일 아침에 만날 사람에게 줄 선물입니다.":"Take the box on our homepage. There’s a cup inside. It’s intact, but one corner of the box has caved in. The person who ordered it is giving it to a friend tomorrow morning."}</p>
+      <p>{ko?"‘제품에 이상이 없을 경우 교환이 어렵습니다.’ 이 문장에 ‘고객님’을 넣을지, ‘죄송하지만’을 붙일지 오래 고민할 수 있습니다. 그러다 매장에 전화 한 통을 해 봅니다. 빈 상자가 남아 있나요? 오늘 몇 시까지 찾으러 갈 수 있나요?":"We could spend an afternoon trying to soften “We can only exchange damaged products.” We’d sooner call the shop. Are there spare boxes? How late can someone pick one up today?"}</p>
+      <p>{ko?"매장에 여분이 있고 저녁 여덟 시까지 맡아 줄 수 있다면 이렇게 답할 수 있습니다. ‘선물하실 건데 상자가 찌그러져서 난감하셨겠어요. 오늘 저녁 여덟 시까지 매장에 오실 수 있을까요? 새 상자를 하나 빼 두겠습니다.’":"If the shop has a spare and can keep it until eight, the reply could read, “I’m sorry the box arrived crushed, especially as it’s a gift. Could you get to the shop by eight tonight? I’ll put a fresh one aside for you.”"}</p>
+      <p>{ko?"이 가상의 가게에서 글을 맡는다면, 마지막으로 직원이 볼 메모를 하나 더 쓰겠습니다. ‘답장을 보내기 전에 상자를 빼 두고 손님 이름을 붙여 주세요.’":"There’s one more line we’d write for this imaginary shop. It goes behind the counter. “Before you send the reply, put the customer’s name on the box.”"}</p>
       <To path="/work" text={ko?"작업 사례":"See the work"}/>
     </section>
-    <section id="process" tabIndex={-1}><h2>{ko?"진행 과정":"Process"}</h2>
-      {steps.map((step,i)=><div key={i}><h3>{i+1}. {step[lang][0]}</h3><p>{step[lang][1]}</p></div>)}
+    <section id="process" tabIndex={-1}><h2>{ko?"검토할 때 남겨 주실 말":"Reading a draft together"}</h2>
+      <p>{ko?"‘조금 더 따뜻하게’라는 의견을 받으면 어느 대목이 차갑게 들렸는지 되묻습니다. ‘첫 줄부터 교환이 안 된다고 해서 손님이 무안할 것 같아요’라고 알려 주시면 첫 줄부터 다시 쓸 수 있습니다.": "When a comment says “a little warmer”, we’ll ask where the chill set in. “The first line refuses an exchange before the customer has asked for one” tells us exactly where to start the rewrite."}</p>
+      <p>{ko?"또 하나, 맞는 말인데 평소에는 절대 그렇게 말하지 않을 것 같은 대목에 표시해 주세요. 옆에 평소 쓰시는 말을 한 줄만 적어 주시면 다음 원고를 쓸 때도 참고하겠습니다.":"Mark any sentence that’s accurate but sounds strange in your mouth. A few words in the margin about how you’d say it over the counter will help with the next draft too."}</p>
+      <To path="/#process" text={ko?"전체 진행 과정":"Project stages"}/>
     </section>
     <section id="faq" tabIndex={-1}><h2>{ko?"자주 묻는 질문":"Before we begin"}</h2>
       {questions.map((q,i)=><div key={i}><h3>{q[lang][0]}</h3><p>{q[lang][1]}</p></div>)}
