@@ -120,9 +120,12 @@ function Essay({ index, lang }: Item) {
   return <>
     <Back id="journal" lang={lang}/>
     <h1>{story.title}</h1><p>{story.lead}</p>
-    {story.text.map(([title,...body])=><section key={title}><h2>{title}</h2>
-      {body.map((paragraph,i)=><p key={i} style={{whiteSpace:"pre-line"}}>{paragraph}</p>)}
-    </section>)}
+    {story.text.map(([title,...body])=>{
+      const paragraphs = body.map((paragraph,i)=><p key={i} style={{whiteSpace:"pre-line"}}>{paragraph}</p>);
+      return title === null
+        ? <div key="opening">{paragraphs}</div>
+        : <section key={title}><h2>{title}</h2>{paragraphs}</section>;
+    })}
     <To path={"/services/"+post.service} text={ko?"관련 서비스 살펴보기":"Explore the related service"}/>
     <Next path={journalPaths[next]} title={notes[next][lang].title} label={ko?"다음 글":"Next essay"}/>
   </>;
@@ -133,15 +136,15 @@ function Studio({ lang }: Props) {
   return <>
     <IndexTitle id="studio" lang={lang}/>
     <section><h2>{ko?"상자가 찌그러져 도착한 날":"About that dented box"}</h2>
-      <p>{ko?"첫 화면에 쓴 상자 이야기를 조금 더 해 볼까요. 선물용으로 주문한 컵이 도착했습니다. 다행히 컵은 멀쩡한데 상자 모서리가 푹 꺼져 있습니다. 내일 아침에 만날 사람에게 줄 선물입니다.":"Take the box on our homepage. There’s a cup inside. It’s intact, but one corner of the box has caved in. The person who ordered it is giving it to a friend tomorrow morning."}</p>
-      <p>{ko?"‘제품에 이상이 없을 경우 교환이 어렵습니다.’ 이 문장에 ‘고객님’을 넣을지, ‘죄송하지만’을 붙일지 오래 고민할 수 있습니다. 그러다 매장에 전화 한 통을 해 봅니다. 빈 상자가 남아 있나요? 오늘 몇 시까지 찾으러 갈 수 있나요?":"We could spend an afternoon trying to soften “We can only exchange damaged products.” We’d sooner call the shop. Are there spare boxes? How late can someone pick one up today?"}</p>
-      <p>{ko?"매장에 여분이 있고 저녁 여덟 시까지 맡아 줄 수 있다면 이렇게 답할 수 있습니다. ‘선물하실 건데 상자가 찌그러져서 난감하셨겠어요. 오늘 저녁 여덟 시까지 매장에 오실 수 있을까요? 새 상자를 하나 빼 두겠습니다.’":"If the shop has a spare and can keep it until eight, the reply could read, “I’m sorry the box arrived crushed, especially as it’s a gift. Could you get to the shop by eight tonight? I’ll put a fresh one aside for you.”"}</p>
-      <p>{ko?"이 가상의 가게에서 글을 맡는다면, 마지막으로 직원이 볼 메모를 하나 더 쓰겠습니다. ‘답장을 보내기 전에 상자를 빼 두고 손님 이름을 붙여 주세요.’":"There’s one more line we’d write for this imaginary shop. It goes behind the counter. “Before you send the reply, put the customer’s name on the box.”"}</p>
+      <p>{ko?"홈페이지에 나온 가상의 컵 가게로 이런 문의가 왔습니다. ‘컵은 괜찮은데 상자 모서리가 찌그러졌어요. 내일 아침에 선물할 거라서요. 상자만 따로 살 수 있나요?’":"An email to the imaginary shop on our homepage reads, “The cup is fine but one corner of the box is crushed. It’s a gift for tomorrow morning. Could I buy just the box?”"}</p>
+      <p>{ko?"기존 답변에는 ‘제품에 이상이 없을 경우 교환이 어렵습니다’라고 적혀 있습니다. 매장에 전화해서 물어봅니다. ‘그 컵에 맞는 상자 하나 빼 둘 수 있어요? 오늘 몇 시까지요? 비용은요?’":"The standard reply says “We can only exchange damaged products.” We’d call the shop. Do they have a spare box in the right size? How late can someone pick it up? What would it cost?"}</p>
+      <p>{ko?"매장에서 오늘 새 상자를 무료로 드릴 수 있다고 합니다. 손님께 보낼 답장을 고쳤습니다.":"The shop can supply a box free of charge today. Here’s the revised reply."}</p>
+      <p>{ko?"“포장 상자가 찌그러져서 죄송합니다. 오늘 저녁 8시까지 매장에 들르실 수 있으세요? 새 상자를 준비해 두겠습니다. 따로 결제하실 필요는 없어요.”":"“I’m sorry the box arrived crushed. Could you get to the shop by eight tonight? I’ll put a fresh one aside for you. There’s no charge.”"}</p>
       <To path="/work" text={ko?"작업 사례":"See the work"}/>
     </section>
-    <section id="process" tabIndex={-1}><h2>{ko?"검토할 때 남겨 주실 말":"Reading a draft together"}</h2>
-      <p>{ko?"‘조금 더 따뜻하게’라는 의견을 받으면 어느 대목이 차갑게 들렸는지 되묻습니다. ‘첫 줄부터 교환이 안 된다고 해서 손님이 무안할 것 같아요’라고 알려 주시면 첫 줄부터 다시 쓸 수 있습니다.": "When a comment says “a little warmer”, we’ll ask where the chill set in. “The first line refuses an exchange before the customer has asked for one” tells us exactly where to start the rewrite."}</p>
-      <p>{ko?"또 하나, 맞는 말인데 평소에는 절대 그렇게 말하지 않을 것 같은 대목에 표시해 주세요. 옆에 평소 쓰시는 말을 한 줄만 적어 주시면 다음 원고를 쓸 때도 참고하겠습니다.":"Mark any sentence that’s accurate but sounds strange in your mouth. A few words in the margin about how you’d say it over the counter will help with the next draft too."}</p>
+    <section id="process" tabIndex={-1}><h2>{ko?"초안에 의견을 주실 때":"Reading a draft together"}</h2>
+      <p>{ko?"‘저희는 이럴 때 상자에 다시 포장까지 해 드려요.’ 초안을 읽다가 이런 생각이 드시면 해당 문장 옆에 적어 주세요. 손님이 오실 때 컵도 가져오시라고 안내할 수 있으니까요.": "“We usually wrap the cup for them, too.” If that occurs to you as you read, put it in the margin. We can let the customer know to bring the cup along."}</p>
+      <p>{ko?"입에 잘 안 붙는 표현이 있다면 평소 손님께 하시는 말로 고쳐 주세요. 다음 원고를 쓸 때도 참고하겠습니다.":"If you trip over a phrase when you read it aloud, tell us how you’d say it at the counter. We’ll use your wording in the next draft."}</p>
       <To path="/#process" text={ko?"전체 진행 과정":"Project stages"}/>
     </section>
     <section id="faq" tabIndex={-1}><h2>{ko?"자주 묻는 질문":"Before we begin"}</h2>

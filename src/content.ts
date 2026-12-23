@@ -7,7 +7,7 @@ export const services = [
       detail: "We interview the people who make and sell the product, then write the company introduction, product pages and a house style guide.",
       context: "A watch repair counter", before: "We offer continued support for discontinued models.", after: "We stopped making the No. 6 in 1984. Most mornings there’s one on our repair bench." },
     ko: { name: "브랜드 언어",
-      detail: "제품을 만드는 사람과 파는 사람을 만나 회사 소개와 상품 설명을 씁니다. 다음 글을 쓸 동료를 위해 어떤 표현을 왜 골랐는지도 남깁니다.",
+      detail: "제품을 만드는 사람과 파는 사람을 만나 회사 소개와 상품 설명을 씁니다. 직원들이 직접 글을 쓸 때 참고할 수 있도록 용어와 예문도 정리합니다.",
       context: "시계 수리점 창문에 붙일 글", before: "단종 모델도 지속적으로 사후 관리를 지원합니다.", after: "6호 시계는 1984년에 단종됐습니다. 지금도 아침이면 수리대에 올라온 6호의 태엽을 감습니다." },
   },
   {
@@ -50,7 +50,7 @@ export const work = [
     en: { name: "Social content", metric: "100K", caption: "Peak following on the largest account we managed",
       detail: "We produced posts and ran brand accounts. Part of the editorial job was deciding which detail was worth returning to in the next post." },
     ko: { name: "소셜 콘텐츠 운영", metric: "10만 명", caption: "운영 계정 중 최대 팔로워 수",
-      detail: "브랜드 계정을 운영하며 게시물을 기획하고 제작했습니다. 한 편에 다 담으면 지나치기 쉬운 대목은 다음 편의 소재로 남겼습니다." },
+      detail: "브랜드 계정에 올릴 게시물을 기획하고 제작했습니다. 연재물은 회차별로 소재를 나누고 게시 순서를 정했습니다." },
   },
   {
     id: "assets",
@@ -70,9 +70,9 @@ export const work = [
 
 export const steps = [
   { en: ["First conversation", "Show us where the words will go and what people keep asking you."], ko: ["첫 미팅", "글이 실릴 곳과 고객이 자주 묻는 질문을 함께 봅니다."] },
-  { en: ["Interviews", "We ask the people closest to the work for an example they can remember in detail."], ko: ["인터뷰", "실무자가 그날 일을 자세히 기억하는 사례를 골라 듣습니다."] },
-  { en: ["First draft", "We write one representative piece so you can judge the voice in context."], ko: ["첫 원고", "대표 문안 하나를 먼저 써서 실제로 읽었을 때 말투가 어울리는지 확인합니다."] },
-  { en: ["Read-through", "You check the facts and flag anything you’d never say to a customer."], ko: ["원고 검토", "사실과 다른 부분, 고객에게 직접이라면 하지 않을 말을 짚어 주세요."] },
-  { en: ["In place", "We check how the words sit on the page, from a cropped subject line to a button on a phone."], ko: ["게재면 확인", "메일 제목이 잘리는 위치와 휴대폰 화면의 버튼 너비까지 확인합니다."] },
+  { en: ["Interviews", "We ask the people closest to the work for an example they can remember in detail."], ko: ["인터뷰", "최근에 처리한 주문이나 고객 문의를 예로 들어 담당자에게 당시 상황을 묻습니다."] },
+  { en: ["First draft", "We write one representative piece so you can judge the voice in context."], ko: ["첫 원고", "먼저 한 편을 써서 보내드립니다. 평소 고객에게 쓰시는 말투와 잘 맞는지 봐 주세요."] },
+  { en: ["Read-through", "You check the facts and flag anything you’d never say to a customer."], ko: ["원고 검토", "사실과 다른 내용이나 어색한 표현을 짚어 주시면 고쳐서 다시 보내드립니다."] },
+  { en: ["In place", "We check how the words sit on the page, from a cropped subject line to a button on a phone."], ko: ["화면 검토", "메일 제목이 잘리는 위치와 휴대폰 화면의 버튼 너비까지 확인합니다."] },
   { en: ["Final copy", "We hand over the agreed files and mark the details that need updating later."], ko: ["최종 전달", "약속한 형식으로 원고를 정리하고 나중에 바꿀 부분을 표시해 드립니다."] },
 ];
