@@ -24,6 +24,7 @@ export default function App() {
   const path = pathname.replace(/\/$/, "") || "/";
   const pages = collection(lang);
   const current = pages.find(page => page.path === path);
+  const journal = current && (path === "/journal" || path.startsWith("/journal/"));
   const missing = !current && path !== "/" && path !== "/contact";
   const contact = pathname.replace(/\/$/, "") === "/contact";
   const ko = lang === "ko";
@@ -71,7 +72,7 @@ export default function App() {
       </Helmet>
       <Link className="skip" to={pathname + search + "#main"}>{ko ? "본문으로 이동" : "Skip to content"}</Link>
       <Header lang={lang} choose={chooseLanguage} contact={contact} />
-      <main id="main" tabIndex={-1}>
+      <main id="main" tabIndex={-1} className={journal ? "journal-page" : undefined}>
         <Routes>
           <Route path="/contact" element={<ContactPage lang={lang} />} />
           <Route path="/" element={<MainPage lang={lang} />} />

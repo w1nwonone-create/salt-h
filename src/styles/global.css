@@ -305,3 +305,27 @@ form p.wide { font-size: 14px; margin-top: -10px; max-width: none; color: var(--
 .subpage p:not(.label) { margin-block: 12px; font-size: clamp(17px,1.35vw,21px); line-height: 1.7; }
 .subpage .line { display: flex; max-width: 100%; margin-block: 12px; }
 .subpage .line, .subpage h2 a:hover, nav a[aria-current] { color: var(--blue); }
+
+/* Keep the reading surface and ink together, including in dark previews. */
+:root:has(.journal-page) { color-scheme: only light; --stock: #fff; }
+body:has(.journal-page) { color: #111114; background: #fff; }
+.journal-page {
+  color-scheme: only light;
+  background: #fff;
+  color: #111114;
+  --blue: #142abb;
+  min-height: 100svh;
+}
+.journal-page .subpage { max-width: 740px; }
+.journal-page h1, .journal-page h2 { color: #111114; letter-spacing: -.04em; text-wrap: balance; }
+.journal-page h1 { line-height: 1.12; }
+.journal-page h2 { line-height: 1.24; }
+.journal-page h1:lang(ko), .journal-page h2:lang(ko) { line-height: 1.3; }
+.journal-page p:not(.label) {
+  color: #151518;
+  font-size: clamp(18px,1.4vw,21px);
+  line-height: 1.78;
+  letter-spacing: -.005em;
+  margin-block: 1em;
+}
+.journal-page .label { color: #142abb; font-size: 14px; line-height: 1.5; font-weight: 600; }
