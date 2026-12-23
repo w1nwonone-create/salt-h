@@ -1,204 +1,91 @@
 import { useState } from "react";
-import { Helmet } from "react-helmet-async";
+import { useSearchParams } from "react-router-dom";
 import type { Language } from "../App";
-import { Header } from "../shared/Header";
-import { Footer } from "../shared/Footer";
+import { email, services, work } from "../content";
+import { serviceCopy } from "../editorial";
+import { Arrow } from "../shared/Header";
 
-type ContactPageProps = {
-  lang: Language;
-  onToggleLang: () => void;
-  onGoHome: () => void;
-};
+const options = [...services, ...work];
 
-export const ContactPage = ({
-  lang,
-  onToggleLang,
-  onGoHome
-}: ContactPageProps) => {
-  const isKo = lang === "ko";
-
-  const [nameOrg, setNameOrg] = useState("");
-  const [email, setEmail] = useState("");
-  const [projectType, setProjectType] = useState("");
+export function ContactPage({ lang }: { lang: Language }) {
+  const ko = lang === "ko";
+  const [params] = useSearchParams();
+  const [project, setProject] = useState(params.get("project") || "");
+  const [name, setName] = useState("");
+  const [reply, setReply] = useState("");
   const [budget, setBudget] = useState("");
   const [message, setMessage] = useState("");
+  const [notice, setNotice] = useState<"compose" | "copied" | "manual" | "long" | null>(null);
 
-  const TARGET_EMAIL = "ceo@ai-agentics.kr";
-
-  const handleSubmit: React.FormEventHandler<HTMLFormElement> = (e) => {
-    e.preventDefault();
-
-    const subject = isKo
-      ? `[Salt H] 프로젝트 문의 - ${nameOrg || "이름 미기재"}`
-      : `[Salt H] Project inquiry - ${nameOrg || "No name"}`;
-
-    const bodyLines = [
-      isKo ? "새 프로젝트 문의가 접수되었습니다." : "A new project inquiry has been submitted.",
-      "",
-      `${isKo ? "이름 / 소속" : "Name / Organization"}: ${nameOrg || "-"}`,
-      `${isKo ? "이메일" : "Email"}: ${email || "-"}`,
-      `${isKo ? "프로젝트 유형" : "Project type"}: ${projectType || "-"}`,
-      `${isKo ? "예상 예산 (KRW / USD)" : "Estimated budget (KRW / USD)"}: ${
-        budget || "-"
-      }`,
-      "",
-      `${isKo ? "현재 상황과 원하는 변화" : "Current situation & goal"}`,
-      message || "-"
-    ];
-
-    const mailtoUrl = `mailto:${TARGET_EMAIL}?subject=${encodeURIComponent(
-      subject
-    )}&body=${encodeURIComponent(bodyLines.join("\n"))}`;
-
-    window.location.href = mailtoUrl;
+  const type = options.find(item => item.id === project)?.[lang].name;
+  const brief = services.some(service => service.id === project)
+    ? serviceCopy(project)[lang].prompt
+    : ko ? "다음 달에 온라인 숍을 엽니다. 공방에서 손님께 설명하던 내용을 상품 열 개의 소개 글로 옮기고 싶어요." : "We’re opening an online shop next month. Could you turn the way we talk to customers in the workshop into ten product descriptions?";
+  const subject = "[SALT-H] " + (ko ? "프로젝트 문의" : "Project enquiry") + (name.trim() ? " — " + name.trim() : "");
+  const body = [
+    name.trim(),
+    reply.trim(),
+    type && (ko ? "프로젝트 유형: " : "Project: ") + type,
+    budget.trim() && (ko ? "예산: " : "Budget: ") + budget.trim(),
+  ].filter(Boolean).join("\r\n") + "\r\n\r\n" + message.trim().replace(/\r?\n/g, "\r\n");
+  const draft = [subject, body.trim()].join("\n\n");
+  const status = {
+    compose: ko ? "메일 앱에서 내용을 확인하고 전송해 주세요. 앱이 열리지 않으면 문의 내용을 복사해 주세요." : "Review and send in your mail app. If it didn’t open, use “Copy enquiry”.",
+    copied: ko ? "문의 내용을 복사했어요. 메일에 붙여 넣고 위 주소로 보내주세요." : "Enquiry copied. Paste it into an email and send it to the studio address.",
+    manual: ko ? "아래 내용을 직접 복사해 주세요." : "Select and copy the draft below.",
+    long: ko ? "긴 문의는 아래 내용을 복사해 직접 메일로 보내주세요." : "This draft is too long for a mail link. Copy the text below into an email.",
   };
 
-  const TITLE = "프로젝트 문의 — Salt H";
-  const DESC = "브랜드 언어 설계, 세계관 구축, 콘텐츠 전략에 대해 문의하세요. Salt H가 답합니다.";
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(draft);
+      setNotice("copied");
+    } catch {
+      setNotice("manual");
+    }
+  }
 
-  return (
-    <div className="min-h-screen flex flex-col bg-[#fff7ed] text-[#2b2118]">
-      <Helmet>
-        <title>{TITLE}</title>
-        <meta name="description" content={DESC} />
-        <link rel="canonical" href="https://salt-h.com/contact" />
-        <meta property="og:title" content={TITLE} />
-        <meta property="og:description" content={DESC} />
-        <meta property="og:url" content="https://salt-h.com/contact" />
-        <meta property="og:type" content="website" />
-        <meta property="og:image" content="https://salt-h.com/og-image.png" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={TITLE} />
-        <meta name="twitter:description" content={DESC} />
-      </Helmet>
-      <Header
-        lang={lang}
-        onToggleLang={onToggleLang}
-        onLogoClick={onGoHome}
-        showContactButton={false}
-      />
-
-      <main className="flex-1">
-        <section className="border-b border-[#f1dec8]">
-          <div className="mx-auto max-w-4xl px-6 py-16 lg:py-20">
-            <div className="max-w-xl">
-              <p className="text-xs font-medium text-[#a08b76] uppercase tracking-[0.18em]">
-                {isKo ? "PROJECT INQUIRY" : "PROJECT INQUIRY"}
-              </p>
-              <h1 className="mt-3 text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight">
-                {isKo ? "지금 고민하고 있는 이야기" : "The story you’re working on"}
-              </h1>
-              <p className="mt-3 text-sm text-[#6b5740]">
-                {isKo
-                  ? "아직 정리가 덜 된 생각이어도 괜찮습니다. 편하게 현재 상황과 바라는 방향을 적어 주세요. 2–3 영업일 안에 메일로 답을 드립니다."
-                  : "It’s okay if your thoughts aren’t fully formed yet. Share where you are and where you’d like to go. We’ll get back to you within 2–3 business days."}
-              </p>
-            </div>
-
-            <form
-              className="mt-10 grid gap-6 sm:grid-cols-2"
-              onSubmit={handleSubmit}
-            >
-              <div className="sm:col-span-1 flex flex-col gap-1.5 text-sm">
-                <label className="text-[#4a3826] font-medium">
-                  {isKo ? "이름 / 소속" : "Name / Organization"}
-                </label>
-                <input
-                  value={nameOrg}
-                  onChange={(e) => setNameOrg(e.target.value)}
-                  className="rounded-xl border border-[#e5d2c0] bg-white px-3 py-2 text-sm text-[#2b2118] outline-none focus:border-salt-secondary focus:ring-2 focus:ring-salt-secondary/30 transition"
-                  placeholder={
-                    isKo ? "예: 홍길동 / Salt H" : "e.g. Alex Kim / Salt H"
-                  }
-                />
-              </div>
-
-              <div className="sm:col-span-1 flex flex-col gap-1.5 text-sm">
-                <label className="text-[#4a3826] font-medium">
-                  {isKo ? "이메일" : "Email"}
-                </label>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="rounded-xl border border-[#e5d2c0] bg-white px-3 py-2 text-sm text-[#2b2118] outline-none focus:border-salt-secondary focus:ring-2 focus:ring-salt-secondary/30 transition"
-                  placeholder={
-                    isKo ? "답변을 받을 메일 주소" : "Email for our reply"
-                  }
-                />
-              </div>
-
-              <div className="sm:col-span-2 flex flex-col gap-1.5 text-sm">
-                <label className="text-[#4a3826] font-medium">
-                  {isKo ? "프로젝트 유형" : "Project type"}
-                </label>
-                <input
-                  value={projectType}
-                  onChange={(e) => setProjectType(e.target.value)}
-                  className="rounded-xl border border-[#e5d2c0] bg-white px-3 py-2 text-sm text-[#2b2118] outline-none focus:border-salt-secondary focus:ring-2 focus:ring-salt-secondary/30 transition"
-                  placeholder={
-                    isKo
-                      ? "예: 브랜드 리포트 / 조직 문화 진단 / 콘텐츠 전략 등"
-                      : "e.g. brand report / culture diagnosis / content strategy"
-                  }
-                />
-              </div>
-
-              <div className="sm:col-span-2 flex flex-col gap-1.5 text-sm">
-                <label className="text-[#4a3826] font-medium">
-                  {isKo
-                    ? "예상 예산 (선택 · KRW / USD)"
-                    : "Estimated budget (optional · KRW / USD)"}
-                </label>
-                <input
-                  value={budget}
-                  onChange={(e) => setBudget(e.target.value)}
-                  className="rounded-xl border border-[#e5d2c0] bg-white px-3 py-2 text-sm text-[#2b2118] outline-none focus:border-salt-secondary focus:ring-2 focus:ring-salt-secondary/30 transition"
-                  placeholder={
-                    isKo
-                      ? "예: 500만–1,000만 원 또는 $5K–$10K 등 편하게 범위를 적어 주세요"
-                      : "e.g. 5,000,000–10,000,000 KRW or $5K–$10K"
-                  }
-                />
-              </div>
-
-              <div className="sm:col-span-2 flex flex-col gap-1.5 text-sm">
-                <label className="text-[#4a3826] font-medium">
-                  {isKo ? "현재 상황과 원하는 변화" : "Current situation & goal"}
-                </label>
-                <textarea
-                  rows={6}
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  className="rounded-xl border border-[#e5d2c0] bg-white px-3 py-2 text-sm text-[#2b2118] outline-none focus:border-salt-secondary focus:ring-2 focus:ring-salt-secondary/30 transition resize-none"
-                  placeholder={
-                    isKo
-                      ? "지금 어떤 상황인지, Salt H와 함께 어떤 변화를 만들고 싶은지 자유롭게 적어 주세요."
-                      : "Share where you are right now and what kind of change you’d like to make with Salt H."
-                  }
-                />
-              </div>
-
-              <div className="sm:col-span-2 flex justify-between items-center gap-4 text-[11px] text-[#8a745e]">
-                <p>
-                  {isKo
-                    ? "예산이 아직 정확하지 않아도 괜찮습니다. 대략적인 범위를 알려주시면 함께 현실적인 스코프를 제안해 드립니다."
-                    : "Your budget doesn’t have to be exact. A rough range helps us suggest a realistic scope together."}
-                </p>
-                <button
-                  type="submit"
-                  className="rounded-full bg-salt-secondary px-5 py-2 text-xs font-semibold text-[#3b2714] shadow-md shadow-salt-secondary/40 hover:shadow-lg hover:-translate-y-0.5 transition whitespace-nowrap"
-                >
-                  {isKo ? "문의 보내기" : "Send inquiry"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </section>
-      </main>
-
-      <Footer />
+  return <section className="wrap contact reveal">
+    <div>
+      <p className="label">{ko ? "프로젝트 문의" : "Contact"}</p>
+      <h1>{ko ? "어디에 쓸 글인가요?" : "Write to us."}</h1>
+      <p>{ko ? "쓰다 만 원고 한 단락도 좋습니다. 어디에 실을지, 누가 읽을지 함께 알려주세요. 메일을 받으면 영업일 기준 2~3일 안에 답변드립니다." : "A half-written paragraph is welcome. Tell us where it will appear and who’ll read it. We reply within two to three business days of receiving your email."}</p>
+      <a className="line" href={"mailto:" + email}>{email}<Arrow/></a>
     </div>
-  );
-};
-
+    <form onChange={() => setNotice(null)} onSubmit={event => {
+      event.preventDefault();
+      const url = "mailto:" + email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+      if (url.length > 1900) { setNotice("long"); return; }
+      setNotice("compose");
+      window.location.href = url;
+    }}>
+      <label>{ko ? "이름 또는 회사명" : "Name or company"}
+        <input autoComplete="name" required maxLength={100} pattern=".*\S.*" value={name} onChange={event => setName(event.target.value)} />
+      </label>
+      <label>{ko ? "답변받을 이메일" : "Email"}
+        <input autoComplete="email" required type="email" value={reply} onChange={event => setReply(event.target.value)} />
+      </label>
+      <label>{ko ? "프로젝트 유형" : "Project type"}
+        <select value={project} onChange={event => setProject(event.target.value)}>
+          <option value="">{ko ? "기타 / 아직 미정" : "Other / not sure yet"}</option>
+          {options.map(item => <option key={item.id} value={item.id}>{item[lang].name}</option>)}
+        </select>
+      </label>
+      <label>{ko ? "예산 (선택)" : "Budget (optional)"}
+        <input placeholder={ko ? "원화 또는 달러" : "USD or KRW"} maxLength={100} value={budget} onChange={event => setBudget(event.target.value)}/>
+      </label>
+      <label className="wide">{ko ? "어떤 도움이 필요하신가요?" : "What can we help with?"}
+        <textarea required rows={5} value={message} onChange={event => {
+          event.target.setCustomValidity(event.target.value.trim() ? "" : (ko ? "내용을 입력해 주세요." : "Please describe the project."));
+          setMessage(event.target.value);
+        }} placeholder={(ko ? "예시 · " : "Example · ") + brief}/>
+      </label>
+      <div className="wide actions">
+        <button className="ink" type="submit">{ko ? "메일 앱에서 열기" : "Open email draft"}<Arrow/></button>
+        <button className="line" type="button" onClick={copy}>{ko ? "문의 내용 복사" : "Copy enquiry"}</button>
+      </div>
+      <p className="wide" role="status">{notice ? status[notice] : ko ? "메일 앱에서 전송을 완료해 주세요. 메일 앱이 없다면 문의 내용을 복사해 직접 보내실 수 있습니다." : "Send the draft from your email app, or copy it to send from webmail."}</p>
+      {(notice === "manual" || notice === "long") && <textarea className="wide" rows={7} aria-label={ko ? "문의 초안" : "Email draft"} value={draft} readOnly onFocus={event => event.target.select()}/>}
+    </form>
+  </section>;
+}
